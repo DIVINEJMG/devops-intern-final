@@ -205,7 +205,7 @@ PASTE OUTPUT HERE
 | `lint` | | `shellcheck scripts/*.sh`; hadolint on `app/Dockerfile` (fails on warnings); also checks both Compose files, the Prometheus config and alert rules (`promtool`) and the Grafana dashboard JSON |
 | `build` | lint | Buildx builds `app/` with `BUILD_SHA=${{ github.sha }}` and saves the image as an artifact, so later jobs test and publish the same bytes |
 | `test` | build | Loads the image, checks it is under 60 MB, starts it, waits for Docker to report `healthy`, runs `scripts/healthcheck.sh` on `/` and `/healthz`, checks the page and `X-Build-SHA` header carry the commit SHA, checks `/stub_status` serves counters for the metrics exporter, and checks `healthcheck.sh` rejects a 404. Any failure fails the job |
-| `publish` | test | Push to `main` only: logs in to `ghcr.io` with `GITHUB_TOKEN` and pushes `ghcr.io/divinejmg/devops-intern-final:<commit-sha>` and `:latest` |
+| `publish` | test | Push to `main` only: logs in to `ghcr.io` with `GITHUB_TOKEN` and copies the tested image tar with `skopeo` to `ghcr.io/divinejmg/devops-intern-final:<commit-sha>` and `:latest`, so the published bytes are the ones the test job ran |
 
 Security choices:
 
