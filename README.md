@@ -3,7 +3,7 @@
 [![ci](https://github.com/DIVINEJMG/devops-intern-final/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DIVINEJMG/devops-intern-final/actions/workflows/ci.yml)
 
 **Name:** Ogadinma Divine Destiny
-**Submission date:** PASTE: submission date, e.g. 2026-12-16
+**Submission date:** 2026-12-15
 **Release:** [`v1.0.0`](https://github.com/DIVINEJMG/devops-intern-final/releases/tag/v1.0.0)
 
 An end-to-end pipeline for a containerised NGINX site: source control on GitHub, a GitHub Actions pipeline that lints, builds, tests and publishes the image to GHCR, a Nomad job that deploys that image with a Consul health check and rolling updates, and Loki, Promtail and Grafana collecting the container's logs.
@@ -106,7 +106,7 @@ Open http://localhost:8080 to see the page. To run the published image under Nom
 - The final state is tagged `v1.0.0`.
 - `.gitignore` keeps IDE metadata (`.idea/`, `.vscode/`), OS files and local artefacts out of the repo.
 
-Pull request: PASTE: link to the merged PR, e.g. https://github.com/DIVINEJMG/devops-intern-final/pull/1
+Pull request: https://github.com/DIVINEJMG/devops-intern-final/pull/1
 
 ```text
 $ git log --oneline --graph --decorate
@@ -376,11 +376,20 @@ To stop: `docker compose -f metrics/docker-compose.yaml down` (add `-v` to delet
 
 Failures actually hit while building and running this project.
 
-### 1. PASTE: short title
+### 1. CI publish to GHCR failed with `unknown blob`
 
-- **Symptom:** PASTE: the error message you saw
-- **Cause:** PASTE
-- **Fix:** PASTE
+- **Symptom:** after PR #1 was merged, the `publish` job on `main` failed in the "Tag and push" step ([run](https://github.com/DIVINEJMG/devops-intern-final/actions/runs/49436511679)). Lint, build and test were green. The log showed four layers `Pushed`, then:
+
+  ```text
+  The push refers to repository [ghcr.io/divinejmg/devops-intern-final]
+  ...
+  5b7b85612bfc: Pushed
+  unknown blob
+  Error: Process completed with exit code 1.
+  ```
+
+- **Cause:** the job loaded the image tar from the build job with `docker load` and re-pushed it with `docker push`. Login and the `packages: write` permission worked (layers were uploaded), but the push of the re-loaded image failed on the registry side with `unknown blob`, so the problem was the load-and-push path, not authentication.
+- **Fix:** the publish job now copies the tested tar straight to GHCR with `skopeo copy docker-archive:image.tar docker://ghcr.io/divinejmg/devops-intern-final:<sha>`, then copies that tag to `latest`. Docker is no longer in the publish path, and the published image is still byte-for-byte the one the test job ran. Fixed in the `fix(ci): ...` commit, merged through its own pull request.
 
 ### 2. PASTE: short title
 
