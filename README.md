@@ -389,7 +389,7 @@ Failures actually hit while building and running this project.
   ```
 
 - **Cause:** the job loaded the image tar from the build job with `docker load` and re-pushed it with `docker push`. Login and the `packages: write` permission worked (layers were uploaded), but the push of the re-loaded image failed on the registry side with `unknown blob`, so the problem was the load-and-push path, not authentication.
-- **Fix:** the publish job now copies the tested tar straight to GHCR with `skopeo copy docker-archive:image.tar docker://ghcr.io/divinejmg/devops-intern-final:<sha>`, then copies that tag to `latest`. Docker is no longer in the publish path, and the published image is still byte-for-byte the one the test job ran. Fixed in the `fix(ci): ...` commit, merged through its own pull request.
+- **Fix:** the publish job now copies the tested tar straight to GHCR with `skopeo copy docker-archive:image.tar docker://ghcr.io/divinejmg/devops-intern-final:<sha>`, then copies that tag to `latest`. Docker is no longer in the publish path, and the published image is still byte-for-byte the one the test job ran. Fixed in the `fix(ci): ...` commit, merged through [PR #2](https://github.com/DIVINEJMG/devops-intern-final/pull/2); the next run on `main` published both tags ([run](https://github.com/DIVINEJMG/devops-intern-final/actions/runs/49439076992)).
 
 ### 2. PASTE: short title
 
