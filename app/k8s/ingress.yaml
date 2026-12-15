@@ -1,0 +1,23 @@
+# This Ingress resource exposes the "web-app-service" to external traffic.  
+# It routes HTTP requests coming to the host "webapp.local" through the NGINX Ingress Controller.  
+# All requests to the root path ("/") are forwarded to the backend service "web-app-service" on port 80.  
+# The "rewrite-target" annotation ensures that the request path is rewritten correctly for the service.  
+
+apiVersion: networking.k8s.io/v1   # Specifies the API version for Ingress resources
+kind: Ingress                      # Defines that this is an Ingress resource
+metadata:
+  name: web-app-ingress            # The name of the Ingress object
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /  # Annotation for NGINX ingress controller to rewrite all paths to "/"
+spec:
+  rules:                           # Ingress rules that define routing behavior
+    - host: webapp.local           # Hostname to match (must be resolvable via DNS or /etc/hosts in local dev)
+      http:                        # Protocol used
+        paths:                     # List of paths handled by this rule
+          - path: /                # Path prefix (all requests starting with "/")
+            pathType: Prefix       # "Prefix" means it matches all paths starting with "/"
+            backend:               # Defines the backend service to forward requests to
+              service:
+                name: web-app-service # The Service name handling the traffic
+                port:
+                  number: 80       # The port on the Service to forward requests to
