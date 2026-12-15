@@ -100,10 +100,14 @@ jobs:
       - name: Load image
         run: docker load --input "$RUNNER_TEMP/image.tar"
 
+      # Sum of the uncompressed layer sizes. Not "docker image inspect .Size":
+      # with Docker's containerd image store (default from Docker 29) that
+      # figure adds the compressed download to the unpacked layers, so it
+      # counts the image roughly twice.
       - name: Image must be under 60 MB
         run: |
-          size=$(docker image inspect --format '{{.Size}}' "$LOCAL_IMAGE")
-          echo "Image size: $((size / 1000 / 1000)) MB ($size bytes)"
+          size=$(docker history --human=false --format '{{.Size}}' "$LOCAL_IMAGE" | awk '{s+=$1} END {print s}')
+          echo "Image size: $((size / 1000 / 1000)) MB ($size bytes, sum of layers)"
           test "$size" -lt 60000000
 
       - name: Start container
