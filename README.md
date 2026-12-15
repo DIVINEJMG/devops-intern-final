@@ -110,12 +110,37 @@ Pull request: https://github.com/DIVINEJMG/devops-intern-final/pull/1
 
 ```text
 $ git log --oneline --graph --decorate
-PASTE OUTPUT HERE
+* ec7484c (HEAD -> docs/evidence, tag: v1.0.0) docs: add observed output for tasks 2, 3, 5, 6 and the metrics extension
+* 4e8288f fix(ci): measure image size as the sum of its layers
+* 80ac357 docs: link the green CI run on main
+* a9bba04 docs: link the publish fix PR and green run
+*   e626afb Merge branch 'main' into docs/evidence
+|\  
+| *   02df228 (origin/main, origin/HEAD, main) Merge pull request #2 from DIVINEJMG/fix/ghcr-publish
+| |\  
+| | * 0ee4a57 (origin/fix/ghcr-publish, fix/ghcr-publish) fix(ci): publish the tested image tar to GHCR with skopeo
+| |/  
+* / 5b9795a docs: record submission date, PR link and CI publish troubleshooting
+|/  
+*   4600632 Merge pull request #1 from DIVINEJMG/feature/nginx-nomad-pipeline
+|\  
+| * 03cdfb8 (origin/feature/nginx-nomad-pipeline, feature/nginx-nomad-pipeline) docs: add README and Loki setup notes
+| * 8a1b21a feat(metrics): add nginx-prometheus-exporter, Prometheus alerts and Grafana dashboard
+| * 86c259c feat(monitoring): add Loki, Promtail and Grafana stack
+| * 26293dd refactor(deploy): replace Kubernetes manifests with Nomad job
+| * 16c6f7c ci: add lint, build, test and publish workflow
+| * 28f71ee feat(scripts): add healthcheck.sh HTTP 200 check
+| * 0e74e59 feat(scripts): add sysinfo.sh host environment report
+| * a7bfeb5 feat(app): pin base image, run as non-root, add healthcheck and BUILD_SHA
+| * 08990a8 feat(app): serve on port 8080 with custom nginx.conf, /healthz and /stub_status
+| * 88a794c feat(app): vendor static nginx site from aelmizeb/web-app-gitops (MIT)
+|/  
+* 2b4735b chore: initialise repository with .gitignore
 ```
 
 ```text
 $ git tag -n
-PASTE OUTPUT HERE
+v1.0.0          v1.0.0: DevOps intern final assessment
 ```
 
 ## Task 2: Linux scripting
