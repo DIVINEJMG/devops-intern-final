@@ -1,0 +1,21 @@
+# IDE and editor metadata
+.idea/
+.vscode/
+*.iml
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local build and run artefacts
+*.tar
+*.log
+.env
+.env.*
+
+# Nomad and Consul dev-mode data, if pointed inside the repo
+nomad-data/
+consul-data/
