@@ -3,7 +3,7 @@
 [![ci](https://github.com/DIVINEJMG/devops-intern-final/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DIVINEJMG/devops-intern-final/actions/workflows/ci.yml)
 
 **Name:** Ogadinma Divine Destiny
-**Submission date:** PASTE: submission date, e.g. 2026-12-16
+**Submission date:** 2026-12-15
 **Release:** [`v1.0.0`](https://github.com/DIVINEJMG/devops-intern-final/releases/tag/v1.0.0)
 
 An end-to-end pipeline for a containerised NGINX site: source control on GitHub, a GitHub Actions pipeline that lints, builds, tests and publishes the image to GHCR, a Nomad job that deploys that image with a Consul health check and rolling updates, and Loki, Promtail and Grafana collecting the container's logs.
@@ -74,11 +74,11 @@ Tested on Ubuntu 24.04 under WSL2 on Windows 11. Versions used:
 
 | Tool | Version | Notes |
 | --- | --- | --- |
-| Docker Engine | PASTE: output of `docker version --format '{{.Server.Version}}'` | with the Compose v2 plugin (needed for `configs.content`, Compose 2.23.1 or newer) |
-| Docker Compose | PASTE: output of `docker compose version --short` | |
+| Docker Engine | 29.10.2 | with the Compose v2 plugin (needed for `configs.content`, Compose 2.23.1 or newer) |
+| Docker Compose | 5.8.1 | |
 | HashiCorp Nomad | 1.9.7 | `nomad version` |
 | HashiCorp Consul | 1.20.5 | `consul version` |
-| ShellCheck | PASTE: output of `shellcheck --version` (version line) | CI uses the version on the `ubuntu-24.04` runner |
+| ShellCheck | 0.9.0 | CI uses the version on the `ubuntu-24.04` runner |
 | curl, jq | any recent | curl for `scripts/healthcheck.sh`, jq to read the Consul API |
 
 Images pinned in this repo: `nginx:1.27.5-alpine`, `grafana/loki:3.4.2`, `grafana/promtail:3.4.2`, `grafana/grafana:11.5.2`, and for the metrics extension `nginx/nginx-prometheus-exporter:1.4.0` and `prom/prometheus:v3.2.1`.
@@ -106,16 +106,41 @@ Open http://localhost:8080 to see the page. To run the published image under Nom
 - The final state is tagged `v1.0.0`.
 - `.gitignore` keeps IDE metadata (`.idea/`, `.vscode/`), OS files and local artefacts out of the repo.
 
-Pull request: PASTE: link to the merged PR, e.g. https://github.com/DIVINEJMG/devops-intern-final/pull/1
+Pull request: https://github.com/DIVINEJMG/devops-intern-final/pull/1
 
 ```text
 $ git log --oneline --graph --decorate
-PASTE OUTPUT HERE
+* ec7484c (HEAD -> docs/evidence, tag: v1.0.0) docs: add observed output for tasks 2, 3, 5, 6 and the metrics extension
+* 4e8288f fix(ci): measure image size as the sum of its layers
+* 80ac357 docs: link the green CI run on main
+* a9bba04 docs: link the publish fix PR and green run
+*   e626afb Merge branch 'main' into docs/evidence
+|\  
+| *   02df228 (origin/main, origin/HEAD, main) Merge pull request #2 from DIVINEJMG/fix/ghcr-publish
+| |\  
+| | * 0ee4a57 (origin/fix/ghcr-publish, fix/ghcr-publish) fix(ci): publish the tested image tar to GHCR with skopeo
+| |/  
+* / 5b9795a docs: record submission date, PR link and CI publish troubleshooting
+|/  
+*   4600632 Merge pull request #1 from DIVINEJMG/feature/nginx-nomad-pipeline
+|\  
+| * 03cdfb8 (origin/feature/nginx-nomad-pipeline, feature/nginx-nomad-pipeline) docs: add README and Loki setup notes
+| * 8a1b21a feat(metrics): add nginx-prometheus-exporter, Prometheus alerts and Grafana dashboard
+| * 86c259c feat(monitoring): add Loki, Promtail and Grafana stack
+| * 26293dd refactor(deploy): replace Kubernetes manifests with Nomad job
+| * 16c6f7c ci: add lint, build, test and publish workflow
+| * 28f71ee feat(scripts): add healthcheck.sh HTTP 200 check
+| * 0e74e59 feat(scripts): add sysinfo.sh host environment report
+| * a7bfeb5 feat(app): pin base image, run as non-root, add healthcheck and BUILD_SHA
+| * 08990a8 feat(app): serve on port 8080 with custom nginx.conf, /healthz and /stub_status
+| * 88a794c feat(app): vendor static nginx site from aelmizeb/web-app-gitops (MIT)
+|/  
+* 2b4735b chore: initialise repository with .gitignore
 ```
 
 ```text
 $ git tag -n
-PASTE OUTPUT HERE
+v1.0.0          v1.0.0: DevOps intern final assessment
 ```
 
 ## Task 2: Linux scripting
@@ -131,28 +156,67 @@ The script bodies use POSIX `sh` syntax only (no arrays, `[[ ]]` or other bash-o
 
 ```text
 $ git ls-files -s scripts/
-PASTE OUTPUT HERE   (both lines should start with 100755)
+100755 43e1dfd2b54cded91adadabb4f26389179dc9db2 0	scripts/healthcheck.sh
+100755 c73ada17679df14a98e39829852c0c70e2032b11 0	scripts/sysinfo.sh
 ```
 
 ```text
 $ shellcheck scripts/*.sh && echo "shellcheck: clean"
-PASTE OUTPUT HERE
+shellcheck: clean
 ```
 
 ```text
 $ ./scripts/sysinfo.sh
-PASTE OUTPUT HERE
+
+== User ==
+User:           divin
+Effective UID:  1000
+
+== Host ==
+Hostname:       DivineOgadinma
+Kernel release: 6.6.87.2-microsoft-standard-WSL2
+
+== Date ==
+Date (ISO-8601, UTC): 2026-12-15T02:13:14Z
+
+== Disk usage ==
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdd       1007G  2.4G  954G   1% /
+rootfs          1.9G  2.7M  1.9G   1% /init
+none            1.9G     0  1.9G   0% /dev/shm
+none            1.9G  532K  1.9G   1% /run
+none            1.9G     0  1.9G   0% /run/lock
+none            1.9G   76K  1.9G   1% /run/user
+tmpfs           377M   20K  377M   1% /run/user/1000
+drivers         475G  469G  6.4G  99% /usr/lib/wsl/drivers
+none            1.9G     0  1.9G   0% /usr/lib/wsl/lib
+none            1.9G  4.0K  1.9G   1% /mnt/wsl
+none            1.9G   76K  1.9G   1% /mnt/wslg/versions.txt
+none            1.9G   76K  1.9G   1% /mnt/wslg/doc
+none            1.9G     0  1.9G   0% /usr/lib/modules/6.6.87.2-microsoft-standard-WSL2
+C:\             475G  469G  6.4G  99% /mnt/c
+
+== Memory usage ==
+               total        used        free      shared  buff/cache   available
+Mem:           3.7Gi       421Mi       3.0Gi       3.5Mi       355Mi       3.3Gi
+Swap:          1.0Gi          0B       1.0Gi
+
+== Docker ==
+Docker daemon: running (server version 29.10.2)
 ```
 
 ```text
 $ ./scripts/healthcheck.sh; echo "exit=$?"
-PASTE OUTPUT HERE
+healthcheck: OK - http://localhost:8080 returned HTTP 200 (build 02df2286e357b0680a25a7052676bdfb57698806)
+exit=0
 
 $ ./scripts/healthcheck.sh http://localhost:8080/does-not-exist; echo "exit=$?"
-PASTE OUTPUT HERE
+healthcheck: FAIL - http://localhost:8080/does-not-exist returned HTTP 404, expected 200
+exit=1
 
 $ ./scripts/healthcheck.sh http://localhost:9999; echo "exit=$?"
-PASTE OUTPUT HERE
+healthcheck: FAIL - http://localhost:9999 unreachable (curl exit 7): curl: (7) Failed to connect to localhost port 9999 after 1 ms: Couldn't connect to server
+exit=1
 ```
 
 ## Task 3: Containerisation
@@ -176,22 +240,88 @@ docker run -d --name nginx-app -p 8080:8080 devops-intern-final:local
 
 ```text
 $ docker images devops-intern-final:local
-PASTE OUTPUT HERE   (SIZE must be under 60MB)
+IMAGE                       ID             DISK USAGE   CONTENT SIZE   EXTRA
+devops-intern-final:local   dcdb08973af4       73.7MB           21MB   U    
+```
+
+Docker 29 uses the containerd image store, so `docker images` shows two figures: `CONTENT SIZE` (21 MB) is the compressed image that is pulled from a registry, and `DISK USAGE` (73.7 MB) adds those compressed blobs to the unpacked layers. The image itself is the sum of its layers, 52.7 MB, which is what the CI `test` job checks against the 60 MB limit:
+
+```text
+$ docker history --human=false --format '{{.Size}}' devops-intern-final:local | awk '{s+=$1} END {print s}'
+52731904
 ```
 
 ```text
 $ docker inspect --format '{{.Config.User}} {{.State.Health.Status}}' nginx-app
-PASTE OUTPUT HERE   (expect: nginx healthy)
+nginx healthy
 ```
 
 ```text
 $ curl -i http://localhost:8080/
-PASTE OUTPUT HERE
+
+HTTP/1.1 200 OK
+Server: nginx
+Date: Tue, 15 Dec 2026 02:13:41 GMT
+Content-Type: text/html
+Content-Length: 1425
+Last-Modified: Tue, 15 Dec 2026 02:13:34 GMT
+Connection: keep-alive
+ETag: "6b20a24e-591"
+X-Build-SHA: 02df2286e357b0680a25a7052676bdfb57698806
+X-Content-Type-Options: nosniff
+Accept-Ranges: bytes
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DevOps Intern Final Assessment</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+           margin: 0; min-height: 100vh; display: grid; place-items: center;
+           background: #0f172a; color: #e2e8f0; }
+    main { max-width: 36rem; padding: 2rem; border-radius: 12px;
+           background: #1e293b; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+    h1 { margin-top: 0; font-size: 1.6rem; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1rem; }
+    dt { color: #94a3b8; }
+    dd { margin: 0; }
+    code { background: #0f172a; padding: .1rem .35rem; border-radius: 4px; }
+    footer { margin-top: 1.5rem; font-size: .8rem; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>DevOps Intern Final Assessment</h1>
+    <p>Containerised NGINX site deployed through GitHub Actions, GHCR, Nomad and Consul, with logs in Grafana Loki.</p>
+    <dl>
+      <dt>Name</dt>
+      <dd>Ogadinma Divine Destiny</dd>
+      <dt>Assessment date</dt>
+      <dd>15 December 2026</dd>
+      <dt>Build</dt>
+      <dd><code id="build-sha">02df2286e357b0680a25a7052676bdfb57698806</code></dd>
+    </dl>
+    <footer>Based on the static site in aelmizeb/web-app-gitops (MIT licence).</footer>
+  </main>
+</body>
+</html>
 ```
 
 ```text
 $ curl -i http://localhost:8080/healthz
-PASTE OUTPUT HERE
+
+HTTP/1.1 200 OK
+Server: nginx
+Date: Tue, 15 Dec 2026 02:13:41 GMT
+Content-Type: text/plain
+Content-Length: 3
+Connection: keep-alive
+X-Build-SHA: 02df2286e357b0680a25a7052676bdfb57698806
+X-Content-Type-Options: nosniff
+
+ok
 ```
 
 ![The page served by the container, showing name, date and build SHA](docs/screenshots/app-page.png)
@@ -217,7 +347,7 @@ Security choices:
 
 Evidence:
 
-- Green run on `main`: PASTE: link to the Actions run
+- Green run on `main`: https://github.com/DIVINEJMG/devops-intern-final/actions/runs/49439076992
 - Package: https://github.com/DIVINEJMG/devops-intern-final/pkgs/container/devops-intern-final
 
 ![All four CI jobs green on main](docs/screenshots/ci-green.png)
@@ -230,7 +360,7 @@ Evidence:
 
 - `type = "service"`, one group (`web`), one task (`nginx`), `docker` driver.
 - Image `${var.image_repo}:${var.image_tag}`. `image_tag` has **no default**, so every deploy names a commit SHA that CI pushed.
-- Resources: **100 MHz CPU, 64 MB memory**, as the brief asks. NGINX serving one static page idles at a few MB, so 64 MB is ample. PASTE: if you changed these, say why.
+- Resources: **100 MHz CPU, 64 MB memory**, as the brief asks. NGINX serving one static page idles at a few MB, so 64 MB is ample. They were not changed.
 - Dynamic host port, named `http`, mapped to container port 8080.
 - Consul service `nginx-app` with an HTTP check on `/healthz` every `10s`, timeout `2s`.
 - `update`: `max_parallel = 1`, `min_healthy_time = "10s"`, `healthy_deadline = "2m"`, `auto_revert = true`, health judged by the Consul check.
@@ -251,32 +381,113 @@ nomad job status nginx-app
 
 ```text
 $ nomad job validate -var "image_tag=$TAG" nomad/nginx-app.nomad.hcl
-PASTE OUTPUT HERE
+Job validation successful
 ```
 
 ```text
 $ nomad job plan -var "image_tag=$TAG" nomad/nginx-app.nomad.hcl
-PASTE OUTPUT HERE
++ Job: "nginx-app"
++ Task Group: "web" (1 create)
+  + Task: "nginx" (forces create)
+
+Scheduler dry-run:
+- All tasks successfully allocated.
+
+Job Modify Index: 0
+To submit the job with version verification run:
+
+nomad job run -check-index 0 -var="image_tag=02df2286e357b0680a25a7052676bdfb57698806" nomad/nginx-app.nomad.hcl
+
+When running the job with the check-index flag, the job will only be run if the
+job modify index given matches the server-side version. If the index has
+changed, another user has modified the job and the plan's results are
+potentially invalid.
 ```
 
 ```text
 $ nomad job run -var "image_tag=$TAG" nomad/nginx-app.nomad.hcl
-PASTE OUTPUT HERE
+==> 2026-12-15T03:25:15+01:00: Monitoring evaluation "c3d19935"
+    2026-12-15T03:25:15+01:00: Evaluation triggered by job "nginx-app"
+    2026-12-15T03:25:16+01:00: Evaluation within deployment: "25958fe5"
+    2026-12-15T03:25:16+01:00: Allocation "ffaa1fd2" created: node "e1392544", group "web"
+    2026-12-15T03:25:16+01:00: Evaluation status changed: "pending" -> "complete"
+==> 2026-12-15T03:25:16+01:00: Evaluation "c3d19935" finished with status "complete"
+==> 2026-12-15T03:25:16+01:00: Monitoring deployment "25958fe5"
+    
+2026-12-15T03:25:16+01:00
+ID          = 25958fe5
+Job ID      = nginx-app
+Job Version = 0
+Status      = running
+Description = Deployment is running
+
+Deployed
+Task Group  Auto Revert  Desired  Placed  Healthy  Unhealthy  Progress Deadline
+web         true         1        1       0        0          2026-12-15T03:30:15+01:00
+    
+2026-12-15T03:25:34+01:00
+ID          = 25958fe5
+Job ID      = nginx-app
+Job Version = 0
+Status      = running
+Description = Deployment is running
+
+Deployed
+Task Group  Auto Revert  Desired  Placed  Healthy  Unhealthy  Progress Deadline
+web         true         1        1       1        0          2026-12-15T03:30:33+01:00
+    
+2026-12-15T03:25:35+01:00
+ID          = 25958fe5
+Job ID      = nginx-app
+Job Version = 0
+Status      = successful
+Description = Deployment completed successfully
+
+Deployed
+Task Group  Auto Revert  Desired  Placed  Healthy  Unhealthy  Progress Deadline
+web         true         1        1       1        0          2026-12-15T03:30:33+01:00
 ```
 
 ```text
 $ nomad job status nginx-app
-PASTE OUTPUT HERE   (allocation running, deployment "successful", Healthy = 1)
+ID            = nginx-app
+Name          = nginx-app
+Submit Date   = 2026-12-15T03:25:15+01:00
+Type          = service
+Priority      = 50
+Datacenters   = dc1
+Namespace     = default
+Node Pool     = default
+Status        = running
+Periodic      = false
+Parameterized = false
+
+Summary
+Task Group  Queued  Starting  Running  Failed  Complete  Lost  Unknown
+web         0       0         1        0       0         0     0
+
+Latest Deployment
+ID          = 25958fe5
+Status      = successful
+Description = Deployment completed successfully
+
+Deployed
+Task Group  Auto Revert  Desired  Placed  Healthy  Unhealthy  Progress Deadline
+web         true         1        1       1        0          2026-12-15T03:30:33+01:00
+
+Allocations
+ID        Node ID   Task Group  Version  Desired  Status   Created  Modified
+ffaa1fd2  e1392544  web         0        run      running  26s ago  6s ago
 ```
 
 Find the port Nomad picked and check the app through it:
 
 ```text
 $ curl -s http://127.0.0.1:8500/v1/health/service/nginx-app?passing | jq -r '.[0].Service.Port'
-PASTE OUTPUT HERE
+23664
 
-$ ./scripts/healthcheck.sh "http://127.0.0.1:<port>/healthz"
-PASTE OUTPUT HERE
+$ ./scripts/healthcheck.sh "http://127.0.0.1:23664/healthz"
+healthcheck: OK - http://127.0.0.1:23664/healthz returned HTTP 200 (build 02df2286e357b0680a25a7052676bdfb57698806)
 ```
 
 ![Nomad UI: nginx-app allocation healthy](docs/screenshots/nomad-job-healthy.png)
@@ -348,22 +559,46 @@ for i in $(seq 1 50); do curl -s -o /dev/null "http://127.0.0.1:$PORT/"; done
 
 ```text
 $ curl -s "http://127.0.0.1:$PORT/stub_status"
-PASTE OUTPUT HERE
+Active connections: 2 
+server accepts handled requests
+ 228 228 232 
+Reading: 0 Writing: 1 Waiting: 1 
 ```
 
 ```text
 $ curl -s http://127.0.0.1:9113/metrics | grep '^nginx_'
-PASTE OUTPUT HERE
+nginx_connections_accepted 228
+nginx_connections_active 1
+nginx_connections_handled 228
+nginx_connections_reading 0
+nginx_connections_waiting 0
+nginx_connections_writing 1
+nginx_exporter_build_info{branch="HEAD",goarch="amd64",goos="linux",goversion="go1.23.3",revision="eb921f6062ff814acf8913cade92def952dfbe2e",tags="unknown",version="1.4.0"} 1
+nginx_http_requests_total 233
+nginx_up 1
 ```
 
 ```text
 $ curl -s http://127.0.0.1:9090/api/v1/targets | jq -r '.data.activeTargets[] | "\(.labels.job) \(.health)"'
-PASTE OUTPUT HERE   (expect: nginx-exporter up, prometheus up)
+nginx-exporter up
+prometheus up
 ```
 
 ```text
 $ curl -s 'http://127.0.0.1:9090/api/v1/query' --data-urlencode 'query=sum(rate(nginx_http_requests_total[1m]))' | jq -r '.data.result[0].value[1]'
-PASTE OUTPUT HERE
+1.337388640824867
+```
+
+The run above was against the Nomad allocation on port 23664, after two bursts of 50 requests. The counters include every request since the container started, health probes too. The alert rules loaded and were healthy, none firing, and Grafana had provisioned the dashboard:
+
+```text
+$ curl -s http://127.0.0.1:9090/api/v1/rules | jq -r '.data.groups[].rules[] | "\(.name) \(.state) \(.health)"'
+NginxDown inactive ok
+NginxExporterDown inactive ok
+NginxDroppedConnections inactive ok
+
+$ curl -s http://127.0.0.1:3001/api/search?query=NGINX | jq -r '.[].title'
+NGINX overview
 ```
 
 ![Prometheus targets: nginx-exporter and prometheus up](docs/screenshots/prometheus-targets.png)
@@ -376,23 +611,40 @@ To stop: `docker compose -f metrics/docker-compose.yaml down` (add `-v` to delet
 
 Failures actually hit while building and running this project.
 
-### 1. PASTE: short title
+### 1. CI publish to GHCR failed with `unknown blob`
 
-- **Symptom:** PASTE: the error message you saw
-- **Cause:** PASTE
-- **Fix:** PASTE
+- **Symptom:** after PR #1 was merged, the `publish` job on `main` failed in the "Tag and push" step ([run](https://github.com/DIVINEJMG/devops-intern-final/actions/runs/49436511679)). Lint, build and test were green. The log showed four layers `Pushed`, then:
 
-### 2. PASTE: short title
+  ```text
+  The push refers to repository [ghcr.io/divinejmg/devops-intern-final]
+  ...
+  5b7b85612bfc: Pushed
+  unknown blob
+  Error: Process completed with exit code 1.
+  ```
 
-- **Symptom:** PASTE
-- **Cause:** PASTE
-- **Fix:** PASTE
+- **Cause:** the job loaded the image tar from the build job with `docker load` and re-pushed it with `docker push`. Login and the `packages: write` permission worked (layers were uploaded), but the push of the re-loaded image failed on the registry side with `unknown blob`, so the problem was the load-and-push path, not authentication.
+- **Fix:** the publish job now copies the tested tar straight to GHCR with `skopeo copy docker-archive:image.tar docker://ghcr.io/divinejmg/devops-intern-final:<sha>`, then copies that tag to `latest`. Docker is no longer in the publish path, and the published image is still byte-for-byte the one the test job ran. Fixed in the `fix(ci): ...` commit, merged through [PR #2](https://github.com/DIVINEJMG/devops-intern-final/pull/2); the next run on `main` published both tags ([run](https://github.com/DIVINEJMG/devops-intern-final/actions/runs/49439076992)).
 
-### 3. PASTE: short title
+### 2. First Nomad deployment failed: image pull hit the deadline
 
-- **Symptom:** PASTE
-- **Cause:** PASTE
-- **Fix:** PASTE
+- **Symptom:** the first `nomad job run` sat at `Healthy 0`, then ended with `Status = failed` and `Failed due to progress deadline - no stable job version to auto revert to`. `nomad alloc status` showed the task still `pending` and these events:
+
+  ```text
+  2026-12-15T03:17:27+01:00  Driver           Docker image pull progress: Pulled 10/12 (4.751MiB/20.64MiB) layers: 0 waiting/2 pulling - est 401.3s remaining
+  2026-12-15T03:17:27+01:00  Alloc Unhealthy  Task not running by healthy_deadline of 2m0s
+  2026-12-15T03:19:28+01:00  Driver           Docker image pull progress: Pulled 11/12 (11.33MiB/20.64MiB) layers: 0 waiting/1 pulling - est 197.3s remaining
+  2026-12-15T03:20:30+01:00  Driver Failure   Failed to pull `ghcr.io/divinejmg/devops-intern-final:02df2286e357b0680a25a7052676bdfb57698806`: context deadline exceeded
+  ```
+
+- **Cause:** a slow connection. The 20.6 MiB image took almost 4 minutes to download, longer than the job's `healthy_deadline` of 2m (which the brief sets) and Nomad's default 5-minute image pull timeout. Auto-revert had nothing to go back to because this was the job's first version.
+- **Fix:** pulled the image once in advance (`docker pull ghcr.io/divinejmg/devops-intern-final:$TAG`, 3m52s), then purged and re-ran the job. With the image already local, the docker driver does not pull again (it never does for a non-`latest` tag), and the deployment went healthy in 20 seconds (output in [Task 5](#task-5-orchestration-with-nomad)). On a slow link, raising the docker driver's `image_pull_timeout` would also work; I kept the brief's `healthy_deadline` unchanged.
+
+### 3. Image looked like 73.7 MB locally, over the 60 MB limit
+
+- **Symptom:** CI's size check passed, but on my machine (Docker 29.10.2) `docker images` showed `DISK USAGE 73.7MB` and `docker image inspect --format '{{.Size}}'` printed `73714163`, which the CI check would have rejected.
+- **Cause:** Docker 29 uses the containerd image store. There, `.Size` and `DISK USAGE` add the compressed image blobs (21 MB, the `CONTENT SIZE` column) to the unpacked layers, so the image is counted roughly twice. The CI runner still used the older store, which is why the same check passed there. The image itself was never too big.
+- **Fix:** measured the real size as the sum of the layers, `docker history --human=false --format '{{.Size}}' ... | awk '{s+=$1} END {print s}'`, which gives `52731904` (52.7 MB) on both stores, and changed the CI `test` job to check that figure (`fix(ci): measure image size as the sum of its layers`), so the gate keeps working when GitHub's runners move to the newer Docker.
 
 ## Known limitations
 
