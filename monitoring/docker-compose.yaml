@@ -1,0 +1,59 @@
+# docker-compose.yaml - Loki, Promtail and Grafana for local log aggregation.
+#
+#   docker compose -f monitoring/docker-compose.yaml up -d
+#
+# Grafana:  http://localhost:3000 (anonymous admin, local use only)
+# Loki API: http://localhost:3100
+
+name: monitoring
+
+services:
+  loki:
+    image: grafana/loki:3.4.2
+    command: ["-config.file=/etc/loki/loki-config.yaml"]
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./loki-config.yaml:/etc/loki/loki-config.yaml:ro
+      - loki-data:/loki
+    restart: unless-stopped
+
+  promtail:
+    image: grafana/promtail:3.4.2
+    command: ["-config.file=/etc/promtail/promtail-config.yaml"]
+    volumes:
+      - ./promtail-config.yaml:/etc/promtail/promtail-config.yaml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - loki
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    ports:
+      - "3000:3000"
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: "Admin"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    configs:
+      - source: grafana-loki-datasource
+        target: /etc/grafana/provisioning/datasources/loki.yaml
+    depends_on:
+      - loki
+    restart: unless-stopped
+
+configs:
+  # Provisions Loki as Grafana's default data source, so Explore works at once.
+  grafana-loki-datasource:
+    content: |
+      apiVersion: 1
+      datasources:
+        - name: Loki
+          type: loki
+          access: proxy
+          url: http://loki:3100
+          isDefault: true
+
+volumes:
+  loki-data:
