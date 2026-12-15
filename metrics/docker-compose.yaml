@@ -1,0 +1,64 @@
+# docker-compose.yaml - NGINX metrics: exporter -> Prometheus -> Grafana.
+#
+#   docker compose -f metrics/docker-compose.yaml up -d
+#
+# Point the exporter at the app with NGINX_STATUS_URL (default: the Quick
+# Start container on port 8080). Under Nomad, use the dynamic port:
+#
+#   export NGINX_STATUS_URL="http://127.0.0.1:$PORT/stub_status"
+#
+# All three services use the host network and listen on 127.0.0.1 only. Host
+# networking is needed because Nomad dev mode publishes the app's dynamic port
+# on 127.0.0.1, which a container on a bridge network cannot reach.
+#
+# Prometheus: http://localhost:9090
+# Grafana:    http://localhost:3001 (anonymous admin, local use only; 3000 is
+#             the Loki Grafana from monitoring/)
+
+name: metrics
+
+services:
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:1.4.0
+    network_mode: host
+    command:
+      - "--nginx.scrape-uri=${NGINX_STATUS_URL:-http://127.0.0.1:8080/stub_status}"
+      - "--web.listen-address=127.0.0.1:9113"
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    network_mode: host
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=2d"
+      - "--web.listen-address=127.0.0.1:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alert-rules.yml:/etc/prometheus/alert-rules.yml:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      - nginx-exporter
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    network_mode: host
+    environment:
+      GF_SERVER_HTTP_ADDR: "127.0.0.1"
+      GF_SERVER_HTTP_PORT: "3001"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: "Admin"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: "/etc/grafana/dashboards/nginx-overview.json"
+    volumes:
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:

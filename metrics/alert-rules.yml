@@ -1,0 +1,35 @@
+# alert-rules.yml - evaluated by Prometheus; visible at
+# http://localhost:9090/alerts. No Alertmanager is run, so they are shown,
+# not sent anywhere (see README, Known limitations).
+
+groups:
+  - name: nginx
+    rules:
+      # The exporter is up but cannot read /stub_status: NGINX is down,
+      # or NGINX_STATUS_URL points at the wrong port.
+      - alert: NginxDown
+        expr: nginx_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "NGINX stub_status unreachable from the exporter"
+
+      # Prometheus cannot scrape the exporter itself.
+      - alert: NginxExporterDown
+        expr: up{job="nginx-exporter"} == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Prometheus cannot scrape nginx-prometheus-exporter"
+
+      # Connections accepted but not handled: NGINX hit worker_connections
+      # or another resource limit and dropped them.
+      - alert: NginxDroppedConnections
+        expr: increase(nginx_connections_accepted[5m]) - increase(nginx_connections_handled[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "NGINX is dropping accepted connections"
